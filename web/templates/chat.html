@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Data Crafter Analytics</title>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <style>
+        :root {
+            --bg: #f3f7f1;
+            --panel: rgba(251, 253, 248, 0.9);
+            --panel-strong: #ffffff;
+            --text: #17322f;
+            --muted: #5c6f6c;
+            --accent: #14532d;
+            --accent-soft: #d9f99d;
+            --accent-glow: rgba(101, 163, 13, 0.18);
+            --border: rgba(130, 154, 135, 0.34);
+            --shadow: 0 24px 60px rgba(32, 57, 43, 0.12);
+            --shadow-soft: 0 12px 28px rgba(32, 57, 43, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(217, 249, 157, 0.45), transparent 22%),
+                radial-gradient(circle at bottom right, rgba(20, 83, 45, 0.08), transparent 24%),
+                linear-gradient(180deg, #f9fcf7 0%, var(--bg) 100%);
+            color: var(--text);
+        }
+
+        .shell {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: var(--accent);
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(20, 83, 45, 0.08);
+            font-weight: 700;
+        }
+
+        .nav a.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .hero,
+        .panel,
+        .message {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero {
+            border-radius: 28px;
+            padding: 26px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            right: -70px;
+            top: -70px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-glow), transparent 72%);
+        }
+
+        .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        h1 {
+            margin: 10px 0 8px;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            line-height: 1;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            max-width: 70ch;
+            line-height: 1.7;
+        }
+
+        .hero-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .hero-tags span {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(20, 83, 45, 0.08);
+            border: 1px solid rgba(20, 83, 45, 0.12);
+            color: var(--accent);
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 20px;
+        }
+
+        .panel {
+            border-radius: 24px;
+            padding: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        select,
+        textarea,
+        input,
+        button {
+            font: inherit;
+        }
+
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--text);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .table-picker {
+            display: grid;
+            gap: 10px;
+            max-height: 320px;
+            overflow: auto;
+        }
+
+        .table-item {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 12px;
+            background: linear-gradient(180deg, #fbfef9, #f4f8f1);
+            transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .table-item:hover {
+            transform: translateY(-1px);
+            border-color: rgba(20, 83, 45, 0.25);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .table-item strong {
+            display: block;
+        }
+
+        .table-item p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.86rem;
+            line-height: 1.5;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        button {
+            border: none;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button.primary {
+            background: linear-gradient(135deg, #166534, #14532d);
+            color: white;
+            box-shadow: 0 10px 24px rgba(20, 83, 45, 0.24);
+        }
+
+        button.secondary {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .chat-column {
+            display: grid;
+            gap: 18px;
+        }
+
+        .messages {
+            display: grid;
+            gap: 16px;
+        }
+
+        .message {
+            border-radius: 24px;
+            padding: 18px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .message.user {
+            border-left: 6px solid var(--accent);
+            background: linear-gradient(180deg, rgba(248, 252, 246, 0.98), rgba(240, 247, 238, 0.94));
+        }
+
+        .message.assistant {
+            border-left: 6px solid #65a30d;
+            background: var(--panel-strong);
+        }
+
+        .meta {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .content {
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .section {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: linear-gradient(180deg, #fbfdf8, #f3f8f0);
+        }
+
+        .section strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .section-header strong {
+            margin-bottom: 0;
+        }
+
+        .text-preview {
+            position: relative;
+            max-height: 260px;
+            overflow: hidden;
+        }
+
+        .text-preview.is-collapsed::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0 0;
+            height: 72px;
+            background: linear-gradient(180deg, rgba(243, 248, 240, 0), rgba(243, 248, 240, 1));
+            pointer-events: none;
+        }
+
+        .link-button {
+            border: none;
+            background: transparent;
+            color: var(--accent);
+            font-weight: 700;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .chart {
+            min-height: 280px;
+            border-radius: 18px;
+            overflow: hidden;
+            background: white;
+            border: 1px solid var(--border);
+        }
+
+        .sql-box pre {
+            font-size: 0.8rem;
+        }
+
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.82rem;
+            font-family: "SFMono-Regular", Consolas, monospace;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #e4ebe2;
+        }
+
+        .status {
+            color: var(--muted);
+        }
+
+        .scope-note {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        @media (max-width: 1080px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <div class="nav">
+            <a href="/">Dashboard</a>
+            <a href="/chat" class="active">Chat Assistant</a>
+        </div>
+
+        <section class="hero">
+            <div class="eyebrow">Smart Data Crafter Analytics</div>
+            <h1>Ask business questions, review SQL, and get polished visuals.</h1>
+            <p>
+                This assistant turns natural-language questions into trustworthy database answers. You see the
+                explanation, the SQL used, and a visual when the result supports it, without extra debug output.
+            </p>
+            <div class="hero-tags">
+                <span>Business-friendly answers</span>
+                <span>Visible SQL</span>
+                <span>Chart-ready responses</span>
+            </div>
+        </section>
+
+        <div class="layout">
+            <aside class="panel">
+                <label for="databaseSelect">Database</label>
+                <select id="databaseSelect"></select>
+
+                <label for="promptInput">Question</label>
+                <textarea id="promptInput">Which campaigns and donor segments are performing best, and can you show a useful visual?</textarea>
+
+                <div class="button-row">
+                    <button id="sendBtn" class="primary">Ask Assistant</button>
+                    <button id="toggleAllBtn" class="secondary" type="button">Select All Tables</button>
+                </div>
+
+                <label>Table Scope</label>
+                <div id="tablePicker" class="table-picker"></div>
+                <div class="scope-note">Choose only the business areas you want the assistant to use.</div>
+            </aside>
+
+            <main class="chat-column">
+                <section class="panel">
+                    <div id="status" class="status">Choose the table scope and ask a question.</div>
+                </section>
+                <section id="messages" class="messages"></section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            tables: [],
+            allSelected: true,
+        };
+
+        const databaseSelect = document.getElementById('databaseSelect');
+        const promptInput = document.getElementById('promptInput');
+        const tablePicker = document.getElementById('tablePicker');
+        const messages = document.getElementById('messages');
+        const statusBox = document.getElementById('status');
+        const toggleAllBtn = document.getElementById('toggleAllBtn');
+
+        async function fetchJson(url, options) {
+            const response = await fetch(url, options);
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Request failed');
+            }
+            return data;
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        function formatAssistantText(value) {
+            const cleaned = String(value || '')
+                .replace(/```[\s\S]*?```/g, '')
+                .replace(/^#{1,6}\s*/gm, '')
+                .replace(/\*\*/g, '')
+                .replace(/`([^`]+)`/g, '$1')
+                .trim();
+
+            return escapeHtml(cleaned).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
+        }
+
+        function stripAssistantText(value) {
+            return String(value || '')
+                .replace(/```[\s\S]*?```/g, '')
+                .replace(/^#{1,6}\s*/gm, '')
+                .replace(/\*\*/g, '')
+                .replace(/`([^`]+)`/g, '$1')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function shortTitle(value, fallback = 'Business Visual', max = 56) {
+            const text = stripAssistantText(value || fallback);
+            if (!text) return fallback;
+            if (text.length <= max) return text;
+            return `${text.slice(0, max - 1).trim()}...`;
+        }
+
+        function conciseStatus(value) {
+            const text = String(value || '').trim();
+            if (!text) return '';
+            if (text.length <= 72) return text;
+            return `${text.slice(0, 71).trim()}...`;
+        }
+
+        function attachExpandableText(container, html, plainText, label = 'Show full answer') {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'text-preview';
+            wrapper.innerHTML = html;
+            container.appendChild(wrapper);
+
+            if ((plainText || '').length <= 900) {
+                return;
+            }
+
+            wrapper.classList.add('is-collapsed');
+
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'link-button';
+            toggle.textContent = label;
+            toggle.addEventListener('click', () => {
+                const expanded = toggle.dataset.expanded === 'true';
+                toggle.dataset.expanded = expanded ? 'false' : 'true';
+                wrapper.classList.toggle('is-collapsed', expanded);
+                wrapper.style.maxHeight = expanded ? '260px' : 'none';
+                toggle.textContent = expanded ? label : 'Show less';
+            });
+            container.appendChild(toggle);
+        }
+
+        function selectedTables() {
+            return Array.from(document.querySelectorAll('.table-check:checked')).map(input => input.value);
+        }
+
+        function renderTablePicker(tables) {
+            tablePicker.innerHTML = '';
+            tables.forEach((table) => {
+                const label = document.createElement('label');
+                label.className = 'table-item';
+                label.innerHTML = `
+                    <div style="display: flex; gap: 10px; align-items: start;">
+                        <input type="checkbox" class="table-check" value="${table.name}" checked>
+                        <div>
+                            <strong>${table.name}</strong>
+                            <p>${table.description || 'No description available.'}</p>
+                        </div>
+                    </div>
+                `;
+                tablePicker.appendChild(label);
+            });
+            document.querySelectorAll('.table-check').forEach((input) => input.addEventListener('change', syncTableState));
+            syncTableState();
+        }
+
+        function syncTableState() {
+            const checked = selectedTables().length;
+            state.allSelected = checked === state.tables.length;
+            toggleAllBtn.textContent = state.allSelected ? 'Clear All Tables' : 'Select All Tables';
+        }
+
+        function renderDataTable(rows) {
+            if (!rows || !rows.length) {
+                return '<div class="content">No result rows returned.</div>';
+            }
+            const headers = Object.keys(rows[0]);
+            const head = headers.map(header => `<th>${escapeHtml(header)}</th>`).join('');
+            const body = rows.slice(0, 8).map((row) => {
+                const cells = headers.map(header => `<td>${escapeHtml(row[header] ?? '')}</td>`).join('');
+                return `<tr>${cells}</tr>`;
+            }).join('');
+            return `<table class="data-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+        }
+
+        function renderChart(chart, mountNode) {
+            if (!chart) {
+                mountNode.innerHTML = '<div class="content" style="padding: 16px;">No chart for this answer.</div>';
+                return;
+            }
+
+            if (chart.type === 'table') {
+                mountNode.innerHTML = renderDataTable(chart.data || []);
+                return;
+            }
+
+            if (window.Plotly && chart.data) {
+                const layout = {...(chart.data.layout || {})};
+                layout.title = layout.title || {};
+                layout.title.text = shortTitle(layout.title.text || chart.title || 'Business Visual');
+                Plotly.newPlot(mountNode, chart.data.data, layout, {responsive: true, displayModeBar: false});
+            } else {
+                mountNode.innerHTML = '<div class="content" style="padding: 16px;">Plotly is unavailable in this browser session.</div>';
+            }
+        }
+
+        function appendMessage(role, body, payload = null) {
+            const card = document.createElement('article');
+            card.className = `message ${role}`;
+            const heading = role === 'user' ? 'You' : 'Assistant';
+            const plainBody = stripAssistantText(body);
+            card.innerHTML = `
+                <div class="meta">${heading}</div>
+            `;
+
+            const mainContent = document.createElement('div');
+            mainContent.className = 'content';
+            if (role === 'assistant') {
+                attachExpandableText(mainContent, `<p>${formatAssistantText(body)}</p>`, plainBody);
+            } else {
+                mainContent.innerHTML = escapeHtml(body);
+            }
+            card.appendChild(mainContent);
+
+            if (payload) {
+                if (payload.answer && payload.answer !== body) {
+                    const answerSection = document.createElement('div');
+                    answerSection.className = 'section';
+                    answerSection.innerHTML = '<div class="section-header"><strong>Answer</strong></div>';
+                    const answerContent = document.createElement('div');
+                    answerContent.className = 'content';
+                    attachExpandableText(
+                        answerContent,
+                        `<p>${formatAssistantText(payload.answer)}</p>`,
+                        stripAssistantText(payload.answer)
+                    );
+                    answerSection.appendChild(answerContent);
+                    card.appendChild(answerSection);
+                }
+
+                if (payload.sql) {
+                    const sqlSection = document.createElement('div');
+                    sqlSection.className = 'section';
+                    sqlSection.innerHTML = `<div class="section-header"><strong>SQL used</strong></div><pre>${escapeHtml(payload.sql)}</pre>`;
+                    card.appendChild(sqlSection);
+                }
+
+                if (payload.chart) {
+                    const chartSection = document.createElement('div');
+                    chartSection.className = 'section';
+                    const chartNode = document.createElement('div');
+                    chartNode.className = 'chart';
+                    chartSection.innerHTML = `<div class="section-header"><strong>${escapeHtml(shortTitle(payload.chart.title || body, 'Business Visual'))}</strong></div>`;
+                    chartSection.appendChild(chartNode);
+                    card.appendChild(chartSection);
+                    requestAnimationFrame(() => renderChart(payload.chart, chartNode));
+                }
+            }
+
+            messages.prepend(card);
+        }
+
+        async function loadDatabases() {
+            let databases = ['crm_db'];
+            try {
+                const data = await fetchJson('/databases');
+                databases = data.databases || ['crm_db'];
+            } catch (error) {
+                statusBox.textContent = 'Using the default database because database discovery is unavailable.';
+            }
+            databaseSelect.innerHTML = databases.map(db => `<option value="${db}">${db}</option>`).join('');
+        }
+
+        async function loadTables() {
+            const db = databaseSelect.value || 'crm_db';
+            const data = await fetchJson(`/chat/tables?db=${encodeURIComponent(db)}`);
+            state.tables = data.tables || [];
+            renderTablePicker(state.tables);
+        }
+
+        async function sendMessage() {
+            const query = promptInput.value.trim();
+            const db = databaseSelect.value || 'crm_db';
+            const tables = selectedTables();
+
+            if (!query) {
+                statusBox.textContent = 'Enter a question before sending.';
+                return;
+            }
+
+            appendMessage('user', query);
+            statusBox.textContent = conciseStatus(`Preparing analysis for ${db} across ${tables.length || state.tables.length} tables...`);
+
+            try {
+                const response = await fetchJson('/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        query,
+                        db,
+                        selected_tables: tables,
+                    }),
+                });
+
+                appendMessage(
+                    'assistant',
+                    response.answer || response.insights || 'The assistant returned a result.',
+                    response
+                );
+                statusBox.textContent = conciseStatus(response.error ? response.error : `Analysis ready for ${db}.`);
+            } catch (error) {
+                appendMessage('assistant', error.message);
+                statusBox.textContent = conciseStatus(error.message);
+            }
+        }
+
+        toggleAllBtn.addEventListener('click', () => {
+            const nextChecked = !state.allSelected;
+            document.querySelectorAll('.table-check').forEach((input) => {
+                input.checked = nextChecked;
+            });
+            syncTableState();
+        });
+
+        document.getElementById('sendBtn').addEventListener('click', sendMessage);
+        databaseSelect.addEventListener('change', loadTables);
+        promptInput.addEventListener('keydown', (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        (async function boot() {
+            try {
+                await loadDatabases();
+                await loadTables();
+            } catch (error) {
+                statusBox.textContent = error.message;
+            }
+        })();
+    </script>
+</body>
+</html>

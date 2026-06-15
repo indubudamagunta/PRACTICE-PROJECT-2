@@ -1,0 +1,896 @@
+SMART DATA CRAFTER ANALYTICS
+DEVELOPMENT FLOW FROM SCRATCH
+
+Purpose
+
+This document explains how to build this project from scratch in the order that makes the most technical and logical sense. It is written for developers who want to understand not just what files exist, but why they exist, what problem each one solves, and how the pieces connect.
+
+This is not just a file list. It is a development roadmap.
+
+========================================================================
+1. FIRST UNDERSTAND THE PRODUCT
+========================================================================
+
+Before writing code, understand the product clearly.
+
+The project has two user-facing experiences:
+
+1. Dashboard analytics
+   A user selects a database and a subset of tables, then asks for KPI cards and insight visuals.
+
+2. Chat assistant
+   A user asks a business question in natural language and gets a business answer, SQL used, and optionally a chart.
+
+Core idea:
+
+- The SQLite database is the source of truth.
+- metadata.json explains the schema.
+- business_context.txt explains business meaning.
+- A vector store helps retrieval and grounding.
+- The LLM reasons over retrieved context and generates SQL.
+- SQL runs against the real database.
+- Results are summarized and visualized.
+
+If you do not understand this mental model, the code will feel scattered.
+
+The simplest way to think about the system:
+
+1. Understand the database
+2. Build retrieval context
+3. Generate SQL
+4. Execute SQL
+5. Present useful business output
+
+========================================================================
+2. START WITH PROJECT CONFIGURATION
+========================================================================
+
+Build these files first:
+
+- core/config.py
+- core/logger.py
+- core/validation.py
+
+Why these files come first:
+
+Every later layer depends on paths, environment variables, logging, and startup validation. If these are weak, debugging the rest of the project becomes painful.
+
+What each file does:
+
+core/config.py
+Defines important directories and environment-backed settings such as:
+
+- database root directory
+- logs directory
+- RAG cache directory
+- model configuration
+- embedding backend settings
+- port/debug settings
+
+This file answers:
+"Where does the project read and write things?"
+
+core/logger.py
+Sets up consistent logging across the app.
+
+This file answers:
+"How will we know what is happening when requests fail or become slow?"
+
+core/validation.py
+Checks whether required assets exist before the app runs.
+
+This file answers:
+"Is the environment complete enough to start?"
+
+Without validation, users would see failures deep in the request path instead of a clear startup failure.
+
+Suggested implementation mindset:
+
+1. Make paths explicit
+2. Make logs readable
+3. Fail early when required files are missing
+
+========================================================================
+3. DEFINE THE DATA CONTRACT FOR EACH DATABASE
+========================================================================
+
+Build or define this structure next:
+
+data/databases/<db_name>/
+  <db_name>.db
+  metadata.json
+  business_context.txt
+
+Why this comes early:
+
+The rest of the system assumes a standard database package. If the database assets are inconsistent, every service has to guess too much.
+
+Purpose of each asset:
+
+<db_name>.db
+The actual SQLite data source.
+
+metadata.json
+Structured schema description. It should describe:
+
+- tables
+- columns
+- data types
+- descriptions
+- relationships where possible
+
+business_context.txt
+Plain-language business meaning. This should explain:
+
+- what the database represents
+- what key entities mean
+- business rules
+- important relationships
+- reporting expectations
+
+Why metadata and business context both matter:
+
+- metadata is structural truth
+- business context is semantic truth
+
+The model needs both.
+
+========================================================================
+4. BUILD DATABASE-ASSET GENERATION TOOLS
+========================================================================
+
+Build this next:
+
+- scripts/generate_db_assets.py
+
+Why this file matters:
+
+Real users often start with only a SQLite database. This script creates the project-ready folder and metadata companion files needed by the rest of the app.
+
+What it should do:
+
+1. take a source SQLite .db
+2. inspect tables and columns
+3. generate metadata.json
+4. copy the database into the expected folder
+5. write business_context.txt from provided input
+
+Why this belongs before RAG:
+
+The retriever should not be built until the data package is standardized.
+
+If developing from scratch, you should first solve:
+
+"How do I make any incoming database usable by the project?"
+
+That is exactly what this script is for.
+
+========================================================================
+5. IMPLEMENT DATABASE ACCESS LAYER
+========================================================================
+
+Build these next:
+
+- services/db/engine.py
+- services/db/executor.py
+- services/db/query_cache.py
+
+Why these come before LLM work:
+
+Before trying to generate SQL, you must have a reliable way to run SQL and return results.
+
+What each file does:
+
+services/db/engine.py
+Creates and caches SQLAlchemy engines for each SQLite database.
+
+Purpose:
+
+- connect to the correct .db file
+- reuse connections safely
+- list available databases for the UI
+
+services/db/executor.py
+Executes SQL and returns structured results, usually as a DataFrame and/or serializable payload.
+
+Purpose:
+
+- run generated SQL
+- catch runtime SQL failures
+- standardize result handling
+
+services/db/query_cache.py
+Caches repeated query results when appropriate.
+
+Purpose:
+
+- improve speed
+- reduce repeat execution cost
+
+Important design principle:
+
+Make SQL execution boring and dependable before making it intelligent.
+
+========================================================================
+6. IMPLEMENT SCHEMA LOADING AND TABLE-SCOPE UTILITIES
+========================================================================
+
+Build these next:
+
+- services/schema/metadata_loader.py
+- services/schema/schema_service.py
+- services/schema/context_service.py
+- services/schema/selection.py
+
+Why this layer matters:
+
+The app must understand:
+
+- what tables exist
+- what columns exist
+- what business context belongs to a database
+- what subset of tables the user selected
+
+What each file does:
+
+services/schema/metadata_loader.py
+Loads metadata.json for a specific database.
+
+Purpose:
+
+- table descriptions
+- column definitions
+- relationship hints
+
+services/schema/schema_service.py
+Converts metadata into schema text or utility views used by prompts and retrieval.
+
+Purpose:
+
+- produce readable schema context
+- provide table-name helpers
+
+services/schema/context_service.py
+Loads business_context.txt.
+
+Purpose:
+
+- provide domain-specific narrative context
+- inject business meaning into prompts
+
+services/schema/selection.py
+Normalizes the selected tables and builds scoped text for prompts and retrieval.
+
+Purpose:
+
+- table picker support
+- prompt scoping
+- retrieval bias toward selected tables
+- prevent the model from drifting into unrelated tables
+
+Why this layer is critical:
+
+It is what makes "table-aware analytics" real instead of just a UI checkbox.
+
+========================================================================
+7. BUILD THE RAG FOUNDATION
+========================================================================
+
+Build these next:
+
+- services/rag/chunker.py
+- services/rag/embeddings.py
+- services/rag/vector_store.py
+- services/rag/retriever.py
+- services/rag/build_service.py
+
+Why RAG is not the first thing:
+
+RAG only works well after you have:
+
+- valid schema context
+- business context
+- consistent database packaging
+
+What each file does:
+
+services/rag/chunker.py
+Splits long schema/context text into chunks for retrieval.
+
+Purpose:
+
+- smaller embedding units
+- better retrieval precision
+
+Be careful here:
+
+Chunking bugs can cause infinite loops or huge memory pressure. This project already had to fix that once.
+
+services/rag/embeddings.py
+Converts text into vectors.
+
+Purpose:
+
+- semantic search
+- retrieval relevance
+
+Practical note:
+
+On CPU-only laptops, lightweight embeddings are safer than heavy models.
+
+services/rag/vector_store.py
+Stores and searches vectors.
+
+Purpose:
+
+- nearest-neighbor retrieval
+- persistence
+
+services/rag/retriever.py
+Main runtime retrieval layer.
+
+Purpose:
+
+- build retriever from text chunks
+- save to disk
+- load from disk
+- retrieve relevant chunks for a question
+
+services/rag/build_service.py
+Dedicated build logic for vector creation.
+
+Purpose:
+
+- keep vector build independent from app/UI startup
+- support low-memory one-time builds
+
+Key design rule:
+
+Build once, load many times.
+
+That means:
+
+- vector building is a setup task
+- retrieval is a runtime task
+
+========================================================================
+8. ADD VECTOR-BUILD SCRIPTS
+========================================================================
+
+Build these next:
+
+- scripts/build_vector_store.py
+- scripts/preload_rag.py
+
+Why these matter:
+
+You do not want the first user request to do all heavy setup work.
+
+scripts/build_vector_store.py
+Purpose:
+
+- build and persist the retriever for one database
+- allow force rebuild
+- allow low-memory embedding settings
+
+This is the main one-time setup file for vector generation.
+
+scripts/preload_rag.py
+Purpose:
+
+- warm retriever/embedding state
+- reduce first-request latency
+
+Why these scripts are valuable:
+
+They separate operational setup from request-time behavior.
+
+========================================================================
+9. IMPLEMENT THE LLM CLIENT LAYER
+========================================================================
+
+Build these next:
+
+- services/llm/client.py
+- services/llm/safe_llm.py
+- services/llm/retry.py
+- services/llm/json_parser.py
+- services/llm/mock_client.py
+
+Why this comes after RAG and schema:
+
+The LLM should be one layer in the system, not the foundation of the system.
+
+What each file does:
+
+services/llm/client.py
+Actual LLM API client.
+
+Purpose:
+
+- send prompts
+- configure model/provider
+- return raw text responses
+
+services/llm/safe_llm.py
+Retry and fallback wrapper.
+
+Purpose:
+
+- avoid hard failure on one bad response
+- make production behavior safer
+
+services/llm/retry.py
+Schema-aware SQL retry logic.
+
+Purpose:
+
+- regenerate SQL using the execution error
+- fix bad column names or joins
+
+services/llm/json_parser.py
+Parses KPI/insight definitions from LLM JSON text.
+
+Purpose:
+
+- turn model output into structured Python objects
+- recover from imperfect JSON formatting
+
+services/llm/mock_client.py
+Deterministic fallback behavior for testing or no-key environments.
+
+Purpose:
+
+- keep local development usable
+- provide minimal responses when real LLM access is unavailable
+
+Design warning:
+
+The LLM will often produce:
+
+- fenced SQL
+- invalid JSON
+- wrong column names
+- overlong business prose
+
+That is normal. Design for cleanup and retries from the beginning.
+
+========================================================================
+10. ADD SQL CLEANUP AND NORMALIZATION
+========================================================================
+
+Build or strengthen:
+
+- services/db/sql_rewriter.py
+
+Why this file deserves its own phase:
+
+Raw model SQL is almost never production-safe by default.
+
+What this file should do:
+
+- strip markdown code fences
+- remove "SQL QUERY:" wrappers
+- normalize table names
+- repair common column mismatches
+- enforce SQLite compatibility where possible
+
+This file is one of the highest-value reliability layers in the project.
+
+Think of it as:
+
+"Translate model-style SQL into database-safe SQL."
+
+========================================================================
+11. BUILD THE CHAT WORKFLOW ENGINE
+========================================================================
+
+Build these next:
+
+- core/state.py
+- features/chat/workflow.py
+- features/chat/nodes.py
+- features/chat/service.py
+
+Why this is a distinct phase:
+
+The chat assistant is not just "ask model and print answer." It is a workflow.
+
+What each file does:
+
+core/state.py
+Mutable workflow state object.
+
+Purpose:
+
+- carry query, context, SQL, results, errors, and insights through the pipeline
+
+features/chat/nodes.py
+Individual workflow steps.
+
+Typical steps:
+
+1. retrieve context
+2. generate SQL
+3. execute SQL
+4. retry SQL if needed
+5. generate insights
+
+features/chat/workflow.py
+Orchestrates node order and decision flow.
+
+Purpose:
+
+- keep chat flow structured
+- avoid mixing all logic into one route
+
+features/chat/service.py
+Entry service for the chat feature.
+
+Purpose:
+
+- load or create retriever
+- run workflow
+- handle timeouts
+- return final response payload
+
+Why this structure is good:
+
+It keeps AI behavior understandable and debuggable.
+
+========================================================================
+12. BUILD THE DASHBOARD ANALYTICS SERVICE
+========================================================================
+
+Build these next:
+
+- features/dashboard/service.py
+
+Why this is separate from chat:
+
+Dashboard analytics is guided and structured, while chat is open-ended.
+
+What this service should do:
+
+- generate KPI definitions
+- execute KPI SQL
+- return KPI cards
+- generate insight specs
+- execute insight SQL
+- build charts
+- return chart-ready payloads
+
+This service is where product thinking matters a lot.
+
+Important distinction:
+
+Dashboard should feel:
+
+- stable
+- concise
+- repeatable
+- presentation-friendly
+
+Chat can be more exploratory.
+
+========================================================================
+13. BUILD VISUALIZATION SERVICES
+========================================================================
+
+Build these next:
+
+- services/viz/viz_selector.py
+- services/viz/chart_service.py
+
+What they do:
+
+services/viz/viz_selector.py
+Chooses chart type from the result shape.
+
+Purpose:
+
+- bar for categories
+- line for time trends
+- table when no chart makes sense
+
+services/viz/chart_service.py
+Builds chart payloads.
+
+Purpose:
+
+- convert query results into UI-ready visuals
+
+Design principle:
+
+Do not let the LLM directly define everything about the chart.
+
+Instead:
+
+- let the LLM propose analytical intent
+- let deterministic logic choose the visual type when possible
+
+========================================================================
+14. BUILD ROUTES ONLY AFTER SERVICES ARE STABLE
+========================================================================
+
+Build these next:
+
+- features/dashboard/routes.py
+- features/chat/routes_enhanced.py
+- features/auth/routes.py
+
+Why routes come later:
+
+Routes should be thin wrappers over working services.
+
+If you build routes too early, you end up debugging:
+
+- HTTP issues
+- service issues
+- prompt issues
+- database issues
+
+all at the same time.
+
+Better approach:
+
+Make services work first.
+Then expose them through routes.
+
+What routes should do:
+
+- validate request payloads
+- call services
+- return JSON or templates
+- handle user-facing errors cleanly
+
+========================================================================
+15. BUILD AUTH AFTER CORE PRODUCT FLOW WORKS
+========================================================================
+
+Build these:
+
+- core/auth.py
+- features/auth/routes.py
+
+Why auth is later:
+
+It is important, but not the heart of the analytics logic.
+
+If you add auth too early, it slows down core product iteration.
+
+What auth does here:
+
+- initialize JWT handling
+- create/login users
+- support protected flows when needed
+
+Development note:
+
+Default admin creation is useful locally, but must be treated carefully outside local development.
+
+========================================================================
+16. BUILD THE MAIN APP ENTRYPOINT LAST
+========================================================================
+
+Build:
+
+- app.py
+
+Purpose:
+
+- load config
+- initialize logger
+- validate environment
+- initialize auth
+- register routes
+- preload RAG in the background
+- start Flask
+
+Why app.py should come near the end:
+
+It composes the project. It should not contain the project logic itself.
+
+The app entrypoint should feel like assembly, not invention.
+
+========================================================================
+17. BUILD THE UI AFTER THE BACKEND CONTRACTS STABILIZE
+========================================================================
+
+Build:
+
+- web/templates/dashboard_enhanced.html
+- web/templates/chat.html
+
+Why UI comes after backend contracts:
+
+The UI depends on:
+
+- available endpoints
+- response structure
+- chart payload structure
+- table selection behavior
+
+If backend response shapes keep changing, UI work gets wasted.
+
+Dashboard UI should support:
+
+- database selection
+- table selection
+- KPI generation
+- insight generation
+- clean SQL display
+
+Chat UI should support:
+
+- database selection
+- table selection
+- question input
+- business answer
+- SQL display
+- chart display
+
+UX principle:
+
+Show business value first.
+Show technical detail like SQL second.
+Hide debugging internals from normal users.
+
+========================================================================
+18. WHAT TO TEST AT EACH PHASE
+========================================================================
+
+Do not wait until the end to test everything.
+
+Recommended progression:
+
+Phase 1
+Test config and validation
+
+Phase 2
+Test database asset generation
+
+Phase 3
+Test direct SQL execution
+
+Phase 4
+Test metadata and table catalog loading
+
+Phase 5
+Test vector build and vector load
+
+Phase 6
+Test retrieval output for a simple question
+
+Phase 7
+Test one SQL generation prompt
+
+Phase 8
+Test SQL rewrite and retry against bad model SQL
+
+Phase 9
+Test chat service end to end
+
+Phase 10
+Test dashboard KPI and insight generation
+
+Phase 11
+Test UI behavior for:
+
+- one database
+- multiple databases
+- partial table selection
+- empty result sets
+- long model responses
+
+========================================================================
+19. MOST IMPORTANT TECHNICAL LESSONS FROM THIS PROJECT
+========================================================================
+
+1. Do not trust raw model output
+
+Always clean:
+
+- SQL
+- JSON
+- long narrative text
+
+2. Separate setup-time work from request-time work
+
+Vector building should be setup-time.
+Retrieval should be request-time.
+
+3. Table scoping must be enforced in multiple layers
+
+Not just UI.
+Also:
+
+- prompt text
+- retrieval query
+- SQL validation
+
+4. The database is the truth
+
+Vectors help understanding.
+They do not replace SQL execution.
+
+5. Keep business UX separate from developer diagnostics
+
+Users want:
+
+- insights
+- KPIs
+- charts
+- SQL transparency
+
+Users do not want:
+
+- raw chunks
+- debug JSON
+- prompt artifacts
+
+========================================================================
+20. RECOMMENDED BUILD ORDER SUMMARY
+========================================================================
+
+If starting from zero, build in this order:
+
+1. core/config.py
+2. core/logger.py
+3. core/validation.py
+4. database folder contract
+5. scripts/generate_db_assets.py
+6. services/db/engine.py
+7. services/db/executor.py
+8. services/schema/metadata_loader.py
+9. services/schema/schema_service.py
+10. services/schema/context_service.py
+11. services/schema/selection.py
+12. services/rag/chunker.py
+13. services/rag/embeddings.py
+14. services/rag/vector_store.py
+15. services/rag/retriever.py
+16. services/rag/build_service.py
+17. scripts/build_vector_store.py
+18. services/llm/client.py
+19. services/llm/safe_llm.py
+20. services/db/sql_rewriter.py
+21. services/llm/retry.py
+22. services/llm/json_parser.py
+23. core/state.py
+24. features/chat/nodes.py
+25. features/chat/workflow.py
+26. features/chat/service.py
+27. features/dashboard/service.py
+28. services/viz/viz_selector.py
+29. services/viz/chart_service.py
+30. features/dashboard/routes.py
+31. features/chat/routes_enhanced.py
+32. core/auth.py
+33. features/auth/routes.py
+34. app.py
+35. web/templates/dashboard_enhanced.html
+36. web/templates/chat.html
+
+========================================================================
+21. FINAL MENTAL MODEL FOR DEVELOPERS
+========================================================================
+
+If you remember only one thing, remember this:
+
+This project is not "an LLM app."
+
+It is a layered analytics system:
+
+- database layer for facts
+- schema/business-context layer for meaning
+- retrieval layer for grounding
+- LLM layer for reasoning
+- SQL execution layer for correctness
+- UI layer for trust and usability
+
+When developing or debugging:
+
+always ask which layer is failing.
+
+That is the fastest way to understand and improve the system.

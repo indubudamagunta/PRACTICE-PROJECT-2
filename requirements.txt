@@ -1,0 +1,26 @@
+# Core
+flask
+flask-cors
+sqlalchemy
+pandas
+
+# LLM
+openai
+
+# RAG & Embeddings
+sentence-transformers
+faiss-cpu
+numpy
+
+# Visualization
+plotly
+
+# Data Processing
+pyarrow
+
+# Authentication
+PyJWT
+
+# Utilities
+python-dotenv
+sqlparse

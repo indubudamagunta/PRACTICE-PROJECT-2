@@ -1,0 +1,453 @@
+{
+  "Account": {
+    "description": "Table Account contains records about account. Primary key: ID.",
+    "columns": [
+      {
+        "name": "ID",
+        "type": "TEXT",
+        "description": "Column ID stores ID data. Sample values: ACC001, ACC002, ACC003, ACC004, ACC005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "NAME",
+        "type": "TEXT",
+        "description": "Column NAME stores NAME data. Sample values: Account 1, Account 10, Account 11, Account 12, Account 13",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "TYPE",
+        "type": "TEXT",
+        "description": "Column TYPE stores TYPE data. Sample values: Household, Organization",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CREATEDDATE",
+        "type": "DATE",
+        "description": "Column CREATEDDATE stores CREATEDDATE data. Sample values: 2026-04-04T14:55:43.905316",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      }
+    ]
+  },
+  "Actions_Taken": {
+    "description": "Table Actions_Taken contains records about actions_taken. Primary key: ID. Foreign keys: CampaignId references Campaign.Id, ContactId references Contact.Id.",
+    "columns": [
+      {
+        "name": "ID",
+        "type": "TEXT",
+        "description": "Column ID stores ID data. Sample values: ACT00001, ACT00002, ACT00003, ACT00004, ACT00005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "ContactId",
+        "type": "TEXT",
+        "description": "Column ContactId stores ContactId data. Sample values: CONT0002, CONT0003, CONT0006, CONT0007, CONT0008",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Action_Name",
+        "type": "TEXT",
+        "description": "Column Action_Name stores Action Name data. Sample values: Attend Town Hall Meeting, Complete Advocacy Survey, Donation Pledge, Event Registration, Send Message to Congress",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Action_Type__c",
+        "type": "TEXT",
+        "description": "Column Action_Type__c stores Action Type  c data. Sample values: Email Click, Event Attendance, Form Submission, Message Action, Petition",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CampaignId",
+        "type": "TEXT",
+        "description": "Column CampaignId stores CampaignId data. Sample values: CAMP001, CAMP002, CAMP003, CAMP004, CAMP005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Date_of_Action__c",
+        "type": "TIMESTAMP",
+        "description": "Column Date_of_Action__c stores Date of Action  c data.",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Action_Processed__c",
+        "type": "INTEGER",
+        "description": "Column Action_Processed__c stores Action Processed  c data.",
+        "not_null": "false",
+        "default_value": "0",
+        "is_primary_key": "false"
+      }
+    ]
+  },
+  "Campaign": {
+    "description": "Table Campaign contains records about campaign. Primary key: Id.",
+    "columns": [
+      {
+        "name": "Id",
+        "type": "TEXT",
+        "description": "Column Id stores Id data. Sample values: CAMP001, CAMP002, CAMP003, CAMP004, CAMP005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "Name",
+        "type": "TEXT",
+        "description": "Column Name stores Name data. Sample values: Community Awareness Drive, Education Support Fund, Environmental Protection Campaign, Fall Unity Campaign, Healthcare Reform Initiative",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Type",
+        "type": "TEXT",
+        "description": "Column Type stores Type data. Sample values: Advocacy, Awareness, Fundraising, Grassroots",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Status",
+        "type": "TEXT",
+        "description": "Column Status stores Status data. Sample values: Active, Completed, Planned",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "StartDate",
+        "type": "DATE",
+        "description": "Column StartDate stores StartDate data. Sample values: 2025-10-21T14:55:43.905316, 2025-11-22T14:55:43.905316, 2025-11-30T14:55:43.906679, 2025-12-23T14:55:43.906679, 2026-01-25T14:55:43.906679",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "EndDate",
+        "type": "DATE",
+        "description": "Column EndDate stores EndDate data. Sample values: 2026-01-03T14:55:43.905316, 2026-01-18T14:55:43.905316, 2026-01-23T14:55:43.906679, 2026-01-25T14:55:43.906679, 2026-03-11T14:55:43.906679",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "NumberSent",
+        "type": "INTEGER",
+        "description": "Column NumberSent stores NumberSent data.",
+        "not_null": "false",
+        "default_value": "0",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "NumberOfOpportunities",
+        "type": "INTEGER",
+        "description": "Column NumberOfOpportunities stores NumberOfOpportunities data.",
+        "not_null": "false",
+        "default_value": "0",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "ExpectedRevenue",
+        "type": "INTEGER",
+        "description": "Column ExpectedRevenue stores ExpectedRevenue data.",
+        "not_null": "false",
+        "default_value": "0",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "ActualCost",
+        "type": "INTEGER",
+        "description": "Column ActualCost stores ActualCost data.",
+        "not_null": "false",
+        "default_value": "0",
+        "is_primary_key": "false"
+      }
+    ]
+  },
+  "Contact": {
+    "description": "Table Contact contains records about contact. Primary key: Id. Foreign keys: AccountId references Account.ID.",
+    "columns": [
+      {
+        "name": "Id",
+        "type": "TEXT",
+        "description": "Column Id stores Id data. Sample values: CONT0001, CONT0002, CONT0003, CONT0004, CONT0005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "AccountId",
+        "type": "TEXT",
+        "description": "Column AccountId stores AccountId data. Sample values: ACC001, ACC002, ACC003, ACC004, ACC005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Name",
+        "type": "TEXT",
+        "description": "Column Name stores Name data. Sample values: Barbara Anderson, Barbara Davis, Barbara Garcia, Barbara Jackson, Barbara Johnson",
+        "not_null": "true",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Email",
+        "type": "TEXT",
+        "description": "Column Email stores Email data. Sample values: barbara.anderson@email.com, barbara.davis@email.com, barbara.garcia@email.com, barbara.jackson@email.com, barbara.johnson@email.com",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Phone",
+        "type": "TEXT",
+        "description": "Column Phone stores Phone data. Sample values: (203) 520-6599, (207) 692-1301, (213) 869-2124, (215) 241-3661, (225) 845-2008",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "MailingStreet",
+        "type": "TEXT",
+        "description": "Column MailingStreet stores MailingStreet data. Sample values: 114 Main St, 122 Main St, 123 Main St, 127 Main St, 137 Main St",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "MailingCity",
+        "type": "TEXT",
+        "description": "Column MailingCity stores MailingCity data. Sample values: Chicago, Houston, Los Angeles, New York, Philadelphia",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "MailingState",
+        "type": "TEXT",
+        "description": "Column MailingState stores MailingState data. Sample values: AZ, CA, FL, GA, IL",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "MailingPostalCode",
+        "type": "TEXT",
+        "description": "Column MailingPostalCode stores MailingPostalCode data. Sample values: 10013, 11022, 11065, 11253, 11356",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CreatedDate",
+        "type": "DATE",
+        "description": "Column CreatedDate stores CreatedDate data. Sample values: 2026-04-04T14:55:43.906679, 2026-04-04T14:55:43.907225, 2026-04-04T14:55:43.908382",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      }
+    ]
+  },
+  "Contact_Interest": {
+    "description": "Table Contact_Interest contains records about contact_interest. Primary key: NAME. Foreign keys: OPPORTUNITYID references Opportunity.ID, CONTACTID references Contact.Id.",
+    "columns": [
+      {
+        "name": "NAME",
+        "type": "TEXT",
+        "description": "Column NAME stores NAME data. Sample values: INT00001, INT00002, INT00003, INT00004, INT00005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "CONTACTID",
+        "type": "TEXT",
+        "description": "Column CONTACTID stores CONTACTID data. Sample values: CONT0001, CONT0002, CONT0009, CONT0010, CONT0012",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "OPPORTUNITYID",
+        "type": "TEXT",
+        "description": "Column OPPORTUNITYID stores OPPORTUNITYID data. Sample values: OPP00001, OPP00004, OPP00005, OPP00006, OPP00008",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Interest_Name",
+        "type": "TEXT",
+        "description": "Column Interest_Name stores Interest Name data. Sample values: Education, Employment, Environment, Financial Security, Healthcare",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      }
+    ]
+  },
+  "Fulfillment": {
+    "description": "Table Fulfillment contains records about fulfillment. Primary key: ID. Foreign keys: CAMPAIGNID references Campaign.Id.",
+    "columns": [
+      {
+        "name": "ID",
+        "type": "TEXT",
+        "description": "Column ID stores ID data. Sample values: FUL00001, FUL00002, FUL00003, FUL00004, FUL00005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "CONTACTID",
+        "type": "TEXT",
+        "description": "Column CONTACTID stores CONTACTID data. Sample values: CONT0001, CONT0004, CONT0005, CONT0006, CONT0008",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "ACTIONS_TAKEN_ID",
+        "type": "TEXT",
+        "description": "Column ACTIONS_TAKEN_ID stores ACTIONS TAKEN ID data. Sample values: ACT00001, ACT00002, ACT00004, ACT00005, ACT00006",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CAMPAIGNID",
+        "type": "TEXT",
+        "description": "Column CAMPAIGNID stores CAMPAIGNID data. Sample values: CAMP001, CAMP002, CAMP003, CAMP004, CAMP005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "FULFILLMENT_COST__C",
+        "type": "FLOAT",
+        "description": "Column FULFILLMENT_COST__C stores FULFILLMENT COST  C data.",
+        "not_null": "false",
+        "default_value": "0",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "OPPORTUNITYID",
+        "type": "TEXT",
+        "description": "Column OPPORTUNITYID stores OPPORTUNITYID data. Sample values: OPP00001, OPP00002, OPP00004, OPP00005, OPP00006",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "ITEMS__C",
+        "type": "INTEGER",
+        "description": "Column ITEMS__C stores ITEMS  C data.",
+        "not_null": "false",
+        "default_value": "0",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "Product_Name",
+        "type": "TEXT",
+        "description": "Column Product_Name stores Product Name data. Sample values: Annual Report, Certificate, Information Packet, Thank You Gift, Welcome Kit",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      }
+    ]
+  },
+  "Opportunity": {
+    "description": "Table Opportunity contains records about opportunity. Primary key: ID. Foreign keys: CAMPAIGNID references Campaign.Id, CONTACTID references Contact.Id.",
+    "columns": [
+      {
+        "name": "ID",
+        "type": "TEXT",
+        "description": "Column ID stores ID data. Sample values: OPP00001, OPP00002, OPP00003, OPP00004, OPP00005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "true"
+      },
+      {
+        "name": "CONTACTID",
+        "type": "TEXT",
+        "description": "Column CONTACTID stores CONTACTID data. Sample values: CONT0001, CONT0002, CONT0003, CONT0004, CONT0005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "ACCOUNTID",
+        "type": "TEXT",
+        "description": "Column ACCOUNTID stores ACCOUNTID data. Sample values: ACC001, ACC002, ACC003, ACC004, ACC005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "NAME",
+        "type": "TEXT",
+        "description": "Column NAME stores NAME data. Sample values: Donation 1, Donation 10, Donation 100, Donation 101, Donation 102",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "AMOUNT",
+        "type": "FLOAT",
+        "description": "Column AMOUNT stores AMOUNT data.",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CLOSEDATE",
+        "type": "DATE",
+        "description": "Column CLOSEDATE stores CLOSEDATE data. Sample values: 2025-04-04, 2025-04-05, 2025-04-07, 2025-04-09, 2025-04-10",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "CAMPAIGNID",
+        "type": "TEXT",
+        "description": "Column CAMPAIGNID stores CAMPAIGNID data. Sample values: CAMP001, CAMP002, CAMP003, CAMP004, CAMP005",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "BUSINESS_UNIT__C",
+        "type": "TEXT",
+        "description": "Column BUSINESS_UNIT__C stores BUSINESS UNIT  C data. Sample values: Midwest, National, Northeast, Northwest, Southeast",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      },
+      {
+        "name": "PAYMENT_TYPE__C",
+        "type": "TEXT",
+        "description": "Column PAYMENT_TYPE__C stores PAYMENT TYPE  C data. Sample values: ACH, Check, Credit Card, PayPal, Wire Transfer",
+        "not_null": "false",
+        "default_value": "null",
+        "is_primary_key": "false"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+CRM and Campaign Management Database - Business Context
+
+1. Database Purpose
+This database manages donor/customer relationships, marketing campaigns, and engagement tracking for a non-profit/advocacy organization.
+
+2. Key Business Concepts
+- Accounts: Organizations or households that are the primary entities
+- Contacts: Individual people associated with accounts
+- Campaigns: Marketing and fundraising initiatives
+- Opportunities: Donations and revenue events
+- Actions: Engagement activities (petitions, messages, events)
+- Interests: Topics contacts care about
+- Fulfillment: Delivery of promised items
+
+3. Key Metrics
+- Donation Amount: Total funds raised
+- Campaign ROI: Expected Revenue vs Actual Cost
+- Engagement Rate: Actions taken per campaign
+- Donor Retention: Repeat opportunities
+- Fulfillment Rate: Items delivered successfully
+
+4. Common Analysis Needs
+- Campaign performance by type and region
+- Donor segmentation by behavior and interests
+- Engagement trends over time
+- Revenue forecasting
+- Fulfillment cost analysis
+
+5. Data Relationships
+- Account → Contact: One-to-many
+- Contact → Opportunity: One-to-many
+- Campaign → Opportunity: One-to-many
+- Campaign → Action: One-to-many
+- Contact → Interest: Many-to-many
+- Opportunity → Fulfillment: One-to-one
+
+6. Business Rules
+- Opportunities represent confirmed donations
+- Actions require campaign attribution
+- Fulfillment requires completed action or opportunity
+- Interests help target future campaigns

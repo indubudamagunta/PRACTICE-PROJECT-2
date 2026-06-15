@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Data Crafter Analytics</title>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <style>
+        :root {
+            --bg: #f7f1e6;
+            --panel: rgba(255, 252, 246, 0.88);
+            --panel-strong: #fffdf8;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --accent: #0f766e;
+            --accent-strong: #134e4a;
+            --warm: #f59e0b;
+            --border: rgba(181, 166, 139, 0.35);
+            --shadow: 0 24px 60px rgba(86, 63, 37, 0.12);
+            --shadow-soft: 0 10px 24px rgba(86, 63, 37, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            background:
+                radial-gradient(circle at top right, rgba(245, 158, 11, 0.18), transparent 22%),
+                radial-gradient(circle at left center, rgba(15, 118, 110, 0.08), transparent 26%),
+                linear-gradient(180deg, #fbf6ee 0%, var(--bg) 100%);
+            color: var(--text);
+        }
+
+        .shell {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        .hero,
+        .panel,
+        .card,
+        .insight-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero {
+            border-radius: 28px;
+            padding: 28px;
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 24px;
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: auto -80px -80px auto;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(15, 118, 110, 0.12), transparent 70%);
+            pointer-events: none;
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            line-height: 0.95;
+            margin: 0 0 14px;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.7;
+            max-width: 60ch;
+        }
+
+        .hero-copy {
+            display: grid;
+            gap: 18px;
+            align-content: start;
+        }
+
+        .hero-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hero-badges span {
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(15, 118, 110, 0.08);
+            border: 1px solid rgba(15, 118, 110, 0.14);
+            color: var(--accent-strong);
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            align-content: start;
+        }
+
+        .stat {
+            border-radius: 22px;
+            padding: 18px;
+            background: linear-gradient(180deg, rgba(255, 248, 236, 0.95), rgba(247, 239, 225, 0.82));
+            border: 1px solid rgba(214, 191, 152, 0.45);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 1.9rem;
+            color: var(--accent-strong);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar a {
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(15, 118, 110, 0.08);
+            color: var(--accent-strong);
+            font-weight: 700;
+        }
+
+        .toolbar a.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 330px minmax(0, 1fr);
+            gap: 22px;
+        }
+
+        .panel {
+            border-radius: 24px;
+            padding: 22px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.3rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        select,
+        textarea,
+        button {
+            font: inherit;
+        }
+
+        select,
+        textarea {
+            width: 100%;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            border-radius: 999px;
+            padding: 12px 18px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button.primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: white;
+            box-shadow: 0 10px 24px rgba(15, 118, 110, 0.24);
+        }
+
+        button.secondary {
+            background: #efe8d9;
+            color: var(--text);
+        }
+
+        .table-picker {
+            display: grid;
+            gap: 10px;
+            max-height: 340px;
+            overflow: auto;
+            padding-right: 4px;
+        }
+
+        .table-option {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 12px 14px;
+            background: linear-gradient(180deg, #fffdf8, #fbf5ea);
+            transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .table-option:hover {
+            transform: translateY(-1px);
+            border-color: rgba(15, 118, 110, 0.28);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .table-option header {
+            display: flex;
+            gap: 10px;
+            align-items: start;
+        }
+
+        .table-option input {
+            margin-top: 4px;
+        }
+
+        .table-option strong {
+            display: block;
+        }
+
+        .table-option p {
+            margin: 6px 0 0;
+            font-size: 0.88rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .surface {
+            display: grid;
+            gap: 22px;
+        }
+
+        .status {
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #faf3e6, #f6edde);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+        }
+
+        .card,
+        .insight-card {
+            border-radius: 24px;
+            padding: 18px;
+            background: var(--panel-strong);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .card h3,
+        .insight-card h3 {
+            margin: 0 0 10px;
+            font-size: 1.15rem;
+        }
+
+        .metric {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-strong);
+            margin: 10px 0;
+        }
+
+        .muted {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .sql {
+            margin-top: 14px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, #faf6ee, #f6efe2);
+            border: 1px solid var(--border);
+            padding: 12px;
+        }
+
+        .sql strong {
+            color: var(--accent-strong);
+        }
+
+        .clamped-copy {
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.82rem;
+            font-family: "SFMono-Regular", Consolas, monospace;
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+        }
+
+        .chart {
+            min-height: 280px;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #eadfca;
+        }
+
+        @media (max-width: 1100px) {
+            .hero,
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .shell {
+                padding: 16px;
+            }
+
+            h1 {
+                font-size: 2.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <div class="toolbar">
+            <a href="/" class="active">Dashboard</a>
+            <a href="/chat">Chat Assistant</a>
+        </div>
+
+        <section class="hero">
+            <div class="hero-copy">
+                <div class="eyebrow">Smart Data Crafter Analytics</div>
+                <h1>From database files to explainable KPIs and insight visuals.</h1>
+                <p>
+                    Select a database, scope the tables, and generate leadership-ready KPIs and visuals.
+                    The experience stays business-friendly while still showing the SQL behind each result.
+                </p>
+                <div class="hero-badges">
+                    <span>Scoped by tables</span>
+                    <span>SQL transparency</span>
+                    <span>Presentation-ready visuals</span>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="stat"><strong id="tableCount">0</strong><span>Tables in scope</span></div>
+                <div class="stat"><strong>4</strong><span>Target top KPIs</span></div>
+                <div class="stat"><strong>SQL</strong><span>Shown for every card</span></div>
+                <div class="stat"><strong>Charts</strong><span>Ready for stakeholders</span></div>
+            </div>
+        </section>
+
+        <div class="layout">
+            <aside class="panel">
+                <h2>Analytics Controls</h2>
+
+                <label for="databaseSelect">Database</label>
+                <select id="databaseSelect"></select>
+
+                <label for="queryInput">Business question</label>
+                <textarea id="queryInput">Generate the most important KPI summary and the strongest donor and campaign insights for leadership.</textarea>
+
+                <div class="button-row" style="margin-bottom: 16px;">
+                    <button class="primary" id="runAllBtn">Generate All</button>
+                    <button class="secondary" id="runKpisBtn">KPIs Only</button>
+                    <button class="secondary" id="runInsightsBtn">Insights Only</button>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label style="margin: 0;">Table Scope</label>
+                    <button class="secondary" id="toggleAllBtn" type="button">Select All</button>
+                </div>
+                <div id="tablePicker" class="table-picker"></div>
+            </aside>
+
+            <main class="surface">
+                <section class="panel">
+                    <h2>Run Status</h2>
+                    <div id="status" class="status">Choose a database and run KPI or insight generation.</div>
+                </section>
+
+                <section class="panel">
+                    <h2>Top KPIs</h2>
+                    <div id="kpiGrid" class="kpi-grid"></div>
+                </section>
+
+                <section class="panel">
+                    <h2>Insight Visuals</h2>
+                    <div id="insightGrid" class="insight-grid"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            databases: [],
+            tables: [],
+            allSelected: true,
+        };
+
+        const databaseSelect = document.getElementById('databaseSelect');
+        const queryInput = document.getElementById('queryInput');
+        const tablePicker = document.getElementById('tablePicker');
+        const statusBox = document.getElementById('status');
+        const kpiGrid = document.getElementById('kpiGrid');
+        const insightGrid = document.getElementById('insightGrid');
+        const tableCount = document.getElementById('tableCount');
+        const toggleAllBtn = document.getElementById('toggleAllBtn');
+
+        async function fetchJson(url, options) {
+            const response = await fetch(url, options);
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Request failed');
+            }
+            return data;
+        }
+
+        function selectedTables() {
+            return Array.from(document.querySelectorAll('.table-check:checked')).map(input => input.value);
+        }
+
+        function renderTablePicker(tables) {
+            tablePicker.innerHTML = '';
+            tables.forEach((table) => {
+                const wrapper = document.createElement('label');
+                wrapper.className = 'table-option';
+                wrapper.innerHTML = `
+                    <header>
+                        <input type="checkbox" class="table-check" value="${table.name}" checked>
+                        <div>
+                            <strong>${table.name}</strong>
+                            <p>${table.description || 'No description available.'}</p>
+                        </div>
+                    </header>
+                `;
+                tablePicker.appendChild(wrapper);
+            });
+            document.querySelectorAll('.table-check').forEach((input) => {
+                input.addEventListener('change', syncTableCount);
+            });
+            syncTableCount();
+        }
+
+        function syncTableCount() {
+            const count = selectedTables().length;
+            tableCount.textContent = count;
+            state.allSelected = count === state.tables.length;
+            toggleAllBtn.textContent = state.allSelected ? 'Clear All' : 'Select All';
+        }
+
+        function renderKpis(kpis) {
+            if (!kpis.length) {
+                kpiGrid.innerHTML = '<div class="card muted">No KPI cards were returned for the current scope.</div>';
+                return;
+            }
+
+            kpiGrid.innerHTML = '';
+            kpis.forEach((kpi) => {
+                const card = document.createElement('article');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="eyebrow">KPI</div>
+                    <h3>${escapeHtml(kpi.title || 'KPI')}</h3>
+                    <div class="metric">${escapeHtml(String(kpi.value ?? 'N/A'))}</div>
+                    <div class="muted">${escapeHtml(kpi.description || '')}</div>
+                    <div class="sql"><strong>SQL</strong><pre>${escapeHtml(kpi.sql || '')}</pre></div>
+                `;
+                kpiGrid.appendChild(card);
+            });
+        }
+
+        function renderDataTable(rows) {
+            if (!rows || !rows.length) {
+                return '<div class="muted">No preview rows available.</div>';
+            }
+
+            const headers = Object.keys(rows[0]);
+            const headHtml = headers.map(key => `<th>${escapeHtml(key)}</th>`).join('');
+            const bodyHtml = rows.slice(0, 8).map((row) => {
+                const cells = headers.map(key => `<td>${escapeHtml(String(row[key] ?? ''))}</td>`).join('');
+                return `<tr>${cells}</tr>`;
+            }).join('');
+            return `<table class="data-table"><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
+        }
+
+        function renderInsightChart(chart, mountNode) {
+            if (!chart) {
+                mountNode.innerHTML = '<div class="muted" style="padding: 18px;">No chart returned.</div>';
+                return;
+            }
+
+            if (chart.type === 'table') {
+                mountNode.innerHTML = renderDataTable(chart.data || []);
+                return;
+            }
+
+            if (window.Plotly && chart.data) {
+                const layout = {...(chart.data.layout || {})};
+                layout.title = layout.title || {};
+                layout.title.text = shortTitle(layout.title.text || chart.title || 'Business Visual');
+                Plotly.newPlot(mountNode, chart.data.data, layout, {responsive: true, displayModeBar: false});
+            } else {
+                mountNode.innerHTML = '<div class="muted" style="padding: 18px;">Plotly is unavailable in this browser session.</div>';
+            }
+        }
+
+        function stripText(value) {
+            return String(value || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function shortTitle(value, fallback = 'Insight', max = 52) {
+            const text = stripText(value || fallback);
+            if (!text) return fallback;
+            if (text.length <= max) return text;
+            return `${text.slice(0, max - 1).trim()}...`;
+        }
+
+        function conciseStatus(value) {
+            const text = stripText(value);
+            if (text.length <= 72) return text;
+            return `${text.slice(0, 71).trim()}...`;
+        }
+
+        function renderInsights(insights) {
+            if (!insights.length) {
+                insightGrid.innerHTML = '<div class="insight-card muted">No insight visuals were returned for the current scope.</div>';
+                return;
+            }
+
+            insightGrid.innerHTML = '';
+            insights.forEach((insight, index) => {
+                const card = document.createElement('article');
+                card.className = 'insight-card';
+                const chartId = `insight-chart-${index}`;
+                card.innerHTML = `
+                    <div class="eyebrow">Insight</div>
+                    <h3>${escapeHtml(shortTitle(insight.title || 'Insight'))}</h3>
+                    <div class="muted clamped-copy">${escapeHtml(insight.insight || '')}</div>
+                    <div id="${chartId}" class="chart" style="margin-top: 14px;"></div>
+                    <div class="sql"><strong>SQL used</strong><pre>${escapeHtml(insight.sql || '')}</pre></div>
+                `;
+                insightGrid.appendChild(card);
+                renderInsightChart(insight.chart, document.getElementById(chartId));
+            });
+        }
+
+        function escapeHtml(value) {
+            return value
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        async function loadDatabases() {
+            try {
+                const data = await fetchJson('/databases');
+                state.databases = data.databases || ['crm_db'];
+            } catch (error) {
+                state.databases = ['crm_db'];
+                statusBox.textContent = 'Using the default database because database discovery is unavailable.';
+            }
+            databaseSelect.innerHTML = state.databases.map(db => `<option value="${db}">${db}</option>`).join('');
+        }
+
+        async function loadTables() {
+            const db = databaseSelect.value || 'crm_db';
+            const data = await fetchJson(`/dashboard/tables?db=${encodeURIComponent(db)}`);
+            state.tables = data.tables || [];
+            renderTablePicker(state.tables);
+        }
+
+        async function runDashboard(mode) {
+            const db = databaseSelect.value || 'crm_db';
+            const query = queryInput.value.trim();
+            const tables = selectedTables();
+            if (!query) {
+                statusBox.textContent = 'Enter a business question before generating results.';
+                return;
+            }
+
+            statusBox.textContent = `Running ${mode} for ${db} using ${tables.length || state.tables.length} tables...`;
+
+            const payload = {
+                db,
+                query,
+                selected_tables: tables,
+            };
+
+            try {
+                if (mode === 'kpis') {
+                    const data = await fetchJson('/dashboard/kpis', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(payload),
+                    });
+                    renderKpis(data.kpis || []);
+                    statusBox.textContent = conciseStatus(`${(data.kpis || []).length} KPI cards ready for ${db}.`);
+                } else if (mode === 'insights') {
+                    const data = await fetchJson('/dashboard/insights', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(payload),
+                    });
+                    renderInsights(data.insights || []);
+                    statusBox.textContent = conciseStatus(`${(data.insights || []).length} insight visuals ready for ${db}.`);
+                } else {
+                    const data = await fetchJson('/dashboard', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(payload),
+                    });
+                    renderKpis(data.kpis || []);
+                    renderInsights(data.insights || []);
+                    statusBox.textContent = conciseStatus(`${(data.kpis || []).length} KPIs and ${(data.insights || []).length} visuals ready for ${db}.`);
+                }
+            } catch (error) {
+                statusBox.textContent = conciseStatus(error.message);
+            }
+        }
+
+        toggleAllBtn.addEventListener('click', () => {
+            const nextChecked = !state.allSelected;
+            document.querySelectorAll('.table-check').forEach((input) => {
+                input.checked = nextChecked;
+            });
+            syncTableCount();
+        });
+
+        databaseSelect.addEventListener('change', loadTables);
+        document.getElementById('runAllBtn').addEventListener('click', () => runDashboard('all'));
+        document.getElementById('runKpisBtn').addEventListener('click', () => runDashboard('kpis'));
+        document.getElementById('runInsightsBtn').addEventListener('click', () => runDashboard('insights'));
+
+        (async function boot() {
+            try {
+                await loadDatabases();
+                await loadTables();
+                renderKpis([]);
+                renderInsights([]);
+            } catch (error) {
+                statusBox.textContent = error.message;
+            }
+        })();
+    </script>
+</body>
+</html>
